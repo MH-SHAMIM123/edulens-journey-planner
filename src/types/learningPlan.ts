@@ -13,9 +13,18 @@ export type StepCategory =
 export type StepDiffStatus = "new" | "replaced" | "kept" | "pinned";
 
 export type LifeUpdatePresetId =
-  | "internship-deadline"
-  | "exam-crunch"
-  | "career-pivot";
+  | "low-time"
+  | "new-interest"
+  | "urgent-goal";
+
+export type ScenarioTopicKey =
+  | "low-time"
+  | "robotics"
+  | "ai-ml"
+  | "backend"
+  | "design"
+  | "internship"
+  | "balanced";
 
 export type PlannerStatus = "idle" | "updating";
 
@@ -39,6 +48,32 @@ export interface StudentProfile {
   currentMilestone: string;
   baselineWeeklyHours: number;
   skills: readonly string[];
+  interests: readonly string[];
+}
+
+export interface CandidateStepTemplate {
+  id: string;
+  slotIndex: 1 | 2 | 3;
+  title: string;
+  category: StepCategory;
+  defaultHoursPerWeek: number;
+  durationWeeks: number;
+  milestoneSummary: string;
+  reasonTag: string;
+  preferredStatus: "new" | "replaced" | "kept";
+  changeReason: string;
+  lowTimeChangeReason: string;
+}
+
+export interface ScenarioTrackDefinition {
+  topic: ScenarioTopicKey;
+  headlineTemplate: string;
+  keywords: readonly string[];
+  steps: readonly [
+    CandidateStepTemplate,
+    CandidateStepTemplate,
+    CandidateStepTemplate,
+  ];
 }
 
 export interface LearningStep {
