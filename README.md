@@ -1,36 +1,39 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# EduLens Journey Planner
 
-## Getting Started
+EduLens Journey Planner is an interactive single-page web app—"Google Maps for student journeys"—that dynamically reroutes a student's 3-step learning plan when real-life priorities or weekly study hours change. Built with Next.js (App Router), TypeScript, and Tailwind CSS, it makes every schedule adjustment transparent with clear Before vs. After comparisons and 1-line explanations.
 
-First, run the development server:
+**Live Demo:** _[Add Vercel URL here after deployment]_
+
+## Core Features
+
+- **Starting Profile:** Displays a fictional CS student profile (`Maya Lin`) with target career goal, baseline `15 hrs/wk` capacity, skills, interests, and 3 initial learning steps.
+- **Preset & Custom Life Updates:** Trigger recalculations using 3 preset scenarios (*Low Time*, *New Interest*, *Urgent Goal*) or a custom note with keyword matching and inline validation.
+- **Weekly Hours Sync:** Interactive `4–30 hrs/wk` slider and quick-pick controls that sync live with preset recommendations and rebalance unpinned steps.
+- **Clear Before & After Diff:** Compact route diff banner with an expandable *Previous vs. Updated* comparison, semantic badges (`New`, `Replaced`, `Kept`, `Pinned`), and a 1-line `"Why this changed"` reason on each step.
+- **Pin, Skip, Undo & Reset Controls:** Lock important steps across updates with `Pin`, skip steps with instant `Undo` or suggested replacement, and reset cleanly to the starting route.
+- **Loading State & Mobile Responsiveness:** Calm `~650ms` recalculation skeleton (`Recalculating your route...`) and a responsive layout verified from `375px` mobile screens to desktop.
+
+## Run Locally
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Then open [http://localhost:3000](http://localhost:3000) in your browser.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Project Structure (`src/`)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```text
+src/
+├── app/            # Single-page App Router entry, Inter font layout, and Tailwind CSS globals
+├── types/          # Strict TypeScript domain, diff, and undo types (learningPlan.ts)
+├── data/           # Fictional student profile, initial 3-step plan, presets, and scenario tracks
+├── lib/            # Pure deterministic recalculation & step-recovery logic (planRecalculator.ts)
+├── hooks/          # Client planner state, loading timer, validation, and undo stack (useJourneyPlanner.ts)
+└── components/     # Modular UI components (Profile, LifeUpdatePanel, WeeklyHoursSelector, Diff, StepCards, Toast)
+```
 
-## Learn More
+## AI Workflow Notes
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+See `AI_WORKFLOW.md` for workflow reflections, prompting choices, and iteration notes from building this project.
