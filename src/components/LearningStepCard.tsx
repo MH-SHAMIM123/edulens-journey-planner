@@ -12,6 +12,7 @@ import { DiffBadge } from "./DiffBadge";
 
 interface LearningStepCardProps {
   step: LearningStep;
+  displayNumber: number | null;
   diffItem: StepDiffItem | null;
   isUpdating: boolean;
   isLastStep: boolean;
@@ -23,6 +24,7 @@ interface LearningStepCardProps {
 
 export function LearningStepCard({
   step,
+  displayNumber,
   diffItem,
   isUpdating,
   isLastStep,
@@ -37,18 +39,18 @@ export function LearningStepCard({
         {/* Route connector */}
         <div className="flex flex-col items-center">
           <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-dashed border-slate-300 bg-slate-100 text-xs font-semibold text-slate-400">
-            {step.slotIndex}
+            <SkipForward className="h-3.5 w-3.5" aria-hidden="true" />
           </div>
           {!isLastStep && (
             <div className="my-1 w-0.5 flex-1 bg-slate-200" aria-hidden="true" />
           )}
         </div>
 
-        <article className="mb-3 flex-1 rounded-2xl border border-dashed border-slate-300 bg-slate-50/80 p-4">
+        <article className="mb-3 min-w-0 flex-1 rounded-2xl border border-dashed border-slate-300 bg-slate-50/80 p-4">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="min-w-0">
               <p className="text-xs font-medium uppercase tracking-wider text-slate-400">
-                Step {step.slotIndex} Skipped
+                Skipped Step
               </p>
               <p className="mt-0.5 truncate text-sm font-medium text-slate-500 line-through">
                 {step.title}
@@ -80,7 +82,8 @@ export function LearningStepCard({
     );
   }
 
-  const showDiffBadge = diffItem !== null;
+  const showPreviousDiffStatus =
+    diffItem !== null && diffItem.status !== "pinned";
   const showReplacedFrom =
     diffItem?.status === "replaced" && diffItem.beforeStep !== null;
 
@@ -95,7 +98,7 @@ export function LearningStepCard({
               : "border border-blue-200 bg-blue-50 text-blue-700"
           }`}
         >
-          {step.slotIndex}
+          {displayNumber ?? step.slotIndex}
         </div>
         {!isLastStep && (
           <div className="my-1 w-0.5 flex-1 bg-slate-200" aria-hidden="true" />
@@ -103,7 +106,7 @@ export function LearningStepCard({
       </div>
 
       <article
-        className={`mb-3 flex-1 rounded-2xl border bg-white p-4 shadow-xs transition sm:p-5 ${
+        className={`mb-3 min-w-0 flex-1 rounded-2xl border bg-white p-4 shadow-xs transition sm:p-5 ${
           step.isPinned
             ? "border-blue-300 ring-1 ring-blue-100"
             : "border-[#E2E8F0]"
@@ -121,9 +124,9 @@ export function LearningStepCard({
             </span>
           </div>
 
-          <div className="flex items-center gap-1.5">
-            {showDiffBadge && <DiffBadge status={diffItem.status} />}
-            {!showDiffBadge && step.isPinned && <DiffBadge status="pinned" />}
+          <div className="flex flex-wrap items-center gap-1.5">
+            {showPreviousDiffStatus && <DiffBadge status={diffItem.status} />}
+            {step.isPinned && <DiffBadge status="pinned" />}
           </div>
         </div>
 

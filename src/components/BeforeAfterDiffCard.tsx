@@ -74,7 +74,7 @@ export function BeforeAfterDiffCard({ diff }: BeforeAfterDiffCardProps) {
           id="before-after-comparison-panel"
           className="mt-4 grid grid-cols-1 gap-3 border-t border-[#E2E8F0] pt-4 md:grid-cols-2"
         >
-          <div className="rounded-xl border border-[#E2E8F0] bg-slate-50/70 p-3">
+          <div className="min-w-0 rounded-xl border border-[#E2E8F0] bg-slate-50/70 p-3">
             <div className="mb-2 flex items-center justify-between">
               <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
                 Previous Plan
@@ -117,7 +117,7 @@ export function BeforeAfterDiffCard({ diff }: BeforeAfterDiffCardProps) {
             </ul>
           </div>
 
-          <div className="rounded-xl border border-blue-200 bg-blue-50/30 p-3">
+          <div className="min-w-0 rounded-xl border border-blue-200 bg-blue-50/30 p-3">
             <div className="mb-2 flex items-center justify-between">
               <span className="text-xs font-semibold uppercase tracking-wider text-blue-700">
                 Updated Plan

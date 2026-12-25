@@ -19,6 +19,7 @@ export function JourneyPlanner() {
     hasUpdated,
     mode,
     selectedPresetId,
+    presetError,
     customNote,
     customNoteError,
     canUndo,
@@ -61,6 +62,7 @@ export function JourneyPlanner() {
             <LifeUpdatePanel
               mode={mode}
               selectedPresetId={selectedPresetId}
+              presetError={presetError}
               customNote={customNote}
               customNoteError={customNoteError}
               draftWeeklyHours={draftWeeklyHours}

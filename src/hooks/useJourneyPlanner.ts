@@ -42,7 +42,8 @@ export interface UseJourneyPlannerReturn {
   activeDiff: PlanDiffSummary | null;
   hasUpdated: boolean;
   mode: LifeUpdateMode;
-  selectedPresetId: LifeUpdatePresetId;
+  selectedPresetId: LifeUpdatePresetId | null;
+  presetError: string | null;
   customNote: string;
   customNoteError: string | null;
   canUndo: boolean;
@@ -80,7 +81,8 @@ export function useJourneyPlanner(): UseJourneyPlannerReturn {
 
   const [mode, setModeState] = useState<LifeUpdateMode>("preset");
   const [selectedPresetId, setSelectedPresetId] =
-    useState<LifeUpdatePresetId>("low-time");
+    useState<LifeUpdatePresetId | null>(null);
+  const [presetError, setPresetError] = useState<string | null>(null);
   const [customNote, setCustomNoteState] = useState<string>("");
   const [customNoteError, setCustomNoteError] = useState<string | null>(null);
   const [toast, setToast] = useState<PlannerToast | null>(null);
@@ -120,15 +122,31 @@ export function useJourneyPlanner(): UseJourneyPlannerReturn {
     []
   );
 
-  const setMode = useCallback((nextMode: LifeUpdateMode) => {
-    setModeState(nextMode);
-    setCustomNoteError(null);
-  }, []);
+  const setMode = useCallback(
+    (nextMode: LifeUpdateMode) => {
+      setModeState(nextMode);
+      setCustomNoteError(null);
+      setPresetError(null);
+
+      if (nextMode === "preset" && selectedPresetId !== null) {
+        const matchedPreset = LIFE_UPDATE_PRESETS.find(
+          (p) => p.id === selectedPresetId
+        );
+        if (matchedPreset) {
+          setDraftWeeklyHoursState(
+            clampWeeklyHours(matchedPreset.suggestedWeeklyHours)
+          );
+        }
+      }
+    },
+    [selectedPresetId]
+  );
 
   const selectPreset = useCallback((presetId: LifeUpdatePresetId) => {
     setModeState("preset");
     setSelectedPresetId(presetId);
     setCustomNoteError(null);
+    setPresetError(null);
 
     const matchedPreset = LIFE_UPDATE_PRESETS.find((p) => p.id === presetId);
     if (matchedPreset) {
@@ -153,6 +171,13 @@ export function useJourneyPlanner(): UseJourneyPlannerReturn {
       return;
     }
 
+    if (mode === "preset" && selectedPresetId === null) {
+      setPresetError(
+        "Select one of the 3 preset scenarios above or switch to Custom Note."
+      );
+      return;
+    }
+
     if (mode === "custom" && isCustomPromptEmpty(customNote)) {
       setCustomNoteError(
         "Enter a brief life update note (e.g., exams, part-time work, or a new interest) or switch to a preset."
@@ -161,14 +186,19 @@ export function useJourneyPlanner(): UseJourneyPlannerReturn {
     }
 
     setCustomNoteError(null);
+    setPresetError(null);
     clearPendingTimer();
 
-    const preset = LIFE_UPDATE_PRESETS.find((p) => p.id === selectedPresetId);
+    const activePresetId = selectedPresetId;
+    const preset =
+      activePresetId !== null
+        ? LIFE_UPDATE_PRESETS.find((p) => p.id === activePresetId)
+        : undefined;
     const input: LifeUpdateInput =
-      mode === "preset"
+      mode === "preset" && activePresetId !== null
         ? {
             source: "preset",
-            presetId: selectedPresetId,
+            presetId: activePresetId,
             promptText: preset?.defaultPrompt ?? "",
             weeklyStudyHours: draftWeeklyHours,
           }
@@ -361,6 +391,8 @@ export function useJourneyPlanner(): UseJourneyPlannerReturn {
     setWeeklyStudyHours(latest.previousWeeklyHours);
     setDraftWeeklyHoursState(latest.previousWeeklyHours);
     setActiveDiff(latest.previousDiff);
+    setCustomNoteError(null);
+    setPresetError(null);
     setToast(null);
   }, [status, undoStack]);
 
@@ -373,7 +405,8 @@ export function useJourneyPlanner(): UseJourneyPlannerReturn {
     setActiveDiff(null);
     setUndoStack([]);
     setModeState("preset");
-    setSelectedPresetId("low-time");
+    setSelectedPresetId(null);
+    setPresetError(null);
     setCustomNoteState("");
     setCustomNoteError(null);
     setToast(null);
@@ -385,7 +418,12 @@ export function useJourneyPlanner(): UseJourneyPlannerReturn {
 
   const hasPinnedOrSkipped = steps.some((s) => s.isPinned || s.isSkipped);
   const canReset =
-    activeDiff !== null || undoStack.length > 0 || hasPinnedOrSkipped;
+    activeDiff !== null ||
+    undoStack.length > 0 ||
+    hasPinnedOrSkipped ||
+    selectedPresetId !== null ||
+    customNote.trim().length > 0 ||
+    draftWeeklyHours !== INITIAL_STUDENT_PROFILE.baselineWeeklyHours;
 
   return {
     student: INITIAL_STUDENT_PROFILE,
@@ -397,6 +435,7 @@ export function useJourneyPlanner(): UseJourneyPlannerReturn {
     hasUpdated: activeDiff !== null,
     mode,
     selectedPresetId,
+    presetError,
     customNote,
     customNoteError,
     canUndo: undoStack.length > 0,

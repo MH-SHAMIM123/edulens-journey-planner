@@ -6,7 +6,8 @@ import { WeeklyHoursSelector } from "./WeeklyHoursSelector";
 
 interface LifeUpdatePanelProps {
   mode: LifeUpdateMode;
-  selectedPresetId: LifeUpdatePresetId;
+  selectedPresetId: LifeUpdatePresetId | null;
+  presetError: string | null;
   customNote: string;
   customNoteError: string | null;
   draftWeeklyHours: number;
@@ -24,6 +25,7 @@ const MAX_NOTE_CHARS = 280;
 export function LifeUpdatePanel({
   mode,
   selectedPresetId,
+  presetError,
   customNote,
   customNoteError,
   draftWeeklyHours,
@@ -136,6 +138,15 @@ export function LifeUpdatePanel({
                 </button>
               );
             })}
+            {presetError && (
+              <p
+                role="alert"
+                className="mt-1.5 flex items-start gap-1.5 text-xs font-medium text-rose-600"
+              >
+                <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>{presetError}</span>
+              </p>
+            )}
           </div>
         ) : (
           <div>

@@ -125,25 +125,30 @@ export function LearningStepsSection({
         </div>
       ) : (
         <div className="pt-1">
-          {steps.map((step, index) => {
-            const diffItem =
-              activeDiff?.items.find((item) => item.slotIndex === step.slotIndex) ??
-              null;
+          {(() => {
+            let activeNumber = 0;
+            return steps.map((step, index) => {
+              const displayNumber = step.isSkipped ? null : (activeNumber += 1);
+              const diffItem =
+                activeDiff?.items.find((item) => item.slotIndex === step.slotIndex) ??
+                null;
 
-            return (
-              <LearningStepCard
-                key={step.id}
-                step={step}
-                diffItem={diffItem}
-                isUpdating={isUpdating}
-                isLastStep={index === steps.length - 1}
-                onTogglePin={onTogglePin}
-                onSkip={onSkip}
-                onRecover={onRecover}
-                onReplaceSkipped={onReplaceSkipped}
-              />
-            );
-          })}
+              return (
+                <LearningStepCard
+                  key={step.id}
+                  step={step}
+                  displayNumber={displayNumber}
+                  diffItem={diffItem}
+                  isUpdating={isUpdating}
+                  isLastStep={index === steps.length - 1}
+                  onTogglePin={onTogglePin}
+                  onSkip={onSkip}
+                  onRecover={onRecover}
+                  onReplaceSkipped={onReplaceSkipped}
+                />
+              );
+            });
+          })()}
         </div>
       )}
     </section>
