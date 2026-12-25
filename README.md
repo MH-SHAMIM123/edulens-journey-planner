@@ -2,7 +2,7 @@
 
 EduLens Journey Planner is an interactive single-page web app—"Google Maps for student journeys"—that dynamically reroutes a student's 3-step learning plan when real-life priorities or weekly study hours change. Built with Next.js (App Router), TypeScript, and Tailwind CSS, it makes every schedule adjustment transparent with clear Before vs. After comparisons and 1-line explanations.
 
-**Live Demo:** _[Add Vercel URL here after deployment]_
+**Live Demo:** [https://edulens-journey-planner.vercel.app/](https://edulens-journey-planner.vercel.app/)
 
 ## Core Features
 
